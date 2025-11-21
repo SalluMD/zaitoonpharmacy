@@ -6,6 +6,7 @@ import { FaUser, FaEnvelope, FaLock, FaPhone, FaMapMarkerAlt, FaHeart, FaMedal, 
 import { motion } from "framer-motion";
 import { Link } from 'react-router-dom';
 import { useNavigate } from 'react-router-dom';
+import { handleFormSubmission } from '../components/utils/errorHandler';
 
 // Brand colors
 const brandColors = {
@@ -63,11 +64,8 @@ const UserSignUp = () => {
   const navigate = useNavigate();
 
   const onSubmit = async (data) => {
-    setIsSubmitting(true);
-    setServerError(''); // Reset previous errors
-
-    try {
-      const response = await fetch("http://localhost:1080/customer/register", {
+    const submitFunction = async () => {
+      const response = await fetch("/api/customer/register", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -86,19 +84,23 @@ const UserSignUp = () => {
         result = { message: text }; // fallback when backend sends plain text
       }
 
-      console.log("Server Response:", result);
-
-      if (response.ok) {
-        alert(result.message || "Registered successfully!");
-        navigate("/login");
-      } else {
-        alert(result.message || "Something went wrong!");
+      if (!response.ok) {
+        throw new Error(result.message || "Something went wrong!");
       }
-    } catch (error) {
-      console.error("Error:", error);
-      alert("Failed to register. Please try again.");
-    }
 
+      return result;
+    };
+
+    const result = await handleFormSubmission(
+      submitFunction,
+      setIsSubmitting,
+      setServerError,
+      () => {}
+    );
+
+    if (result.success) {
+      navigate("/login");
+    }
   };
 
   // Animation variants

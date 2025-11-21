@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import ListofProducts from '../Data/ListOfProducts'; // Import for suggestions
 import { 
   FaPills, FaUserMd, FaCalendarAlt, FaTimes, FaSyringe, FaUser, 
-  FaStethoscope, FaBell, FaShippingFast, FaPhoneAlt 
+  FaStethoscope, FaBell, FaShippingFast, FaPhoneAlt, FaSearch 
 } from 'react-icons/fa';
 import { GiMedicinePills, GiHealthNormal } from 'react-icons/gi';
 
@@ -60,7 +61,15 @@ export default function HealthcareServices() {
     email: '',
     phone: ''
   });
+  const [searchTerm, setSearchTerm] = useState('');
+  const [showSuggestions, setShowSuggestions] = useState(false);
   const [errors, setErrors] = useState({});
+
+  // Filter suggestions based on search term (name or description)
+  const suggestions = ListofProducts.filter(product =>
+    product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    product.description.toLowerCase().includes(searchTerm.toLowerCase())
+  ).slice(0, 5); // Limit to top 5
 
   // Validation and state management functions
   const validateStep = () => {
@@ -120,6 +129,33 @@ export default function HealthcareServices() {
     });
   };
 
+  const handleSearchInputChange = (e) => {
+    const value = e.target.value;
+    setSearchTerm(value);
+    setShowSuggestions(value.trim().length > 0 && suggestions.length > 0);
+  };
+
+  const handleSearch = (e) => {
+    e.preventDefault();
+    if (searchTerm.trim()) {
+      navigate(`/products?search=${encodeURIComponent(searchTerm)}`);
+      setSearchTerm(''); // Clear after search
+      setShowSuggestions(false);
+    }
+  };
+
+  const handleSuggestionClick = (product) => {
+    // Navigate directly to products with search for this item, or to a detail page if you have one
+    navigate(`/products?search=${encodeURIComponent(product.name)}`);
+    setSearchTerm('');
+    setShowSuggestions(false);
+  };
+
+  const handleBlur = () => {
+    // Delay hiding suggestions to allow clicking
+    setTimeout(() => setShowSuggestions(false), 200);
+  };
+
   return (
     <div className="relative">
       {/* Hero Section */}
@@ -143,6 +179,61 @@ export default function HealthcareServices() {
               <p className="text-lg md:text-xl text-gray-600 mb-8 max-w-2xl mx-auto lg:mx-0">
                 Your one-stop solution for medicines, health services, and expert care - delivered with compassion.
               </p>
+
+              {/* Medicine Search Bar with Suggestions */}
+              <form onSubmit={handleSearch} className="max-w-md mx-auto lg:mx-0 mb-6 relative">
+                <div className="relative">
+                  <input
+                    type="text"
+                    placeholder="Search for medicines..."
+                    className="w-full pl-10 pr-4 py-3 rounded-full border-2 border-gray-200 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-200 transition-all duration-300"
+                    value={searchTerm}
+                    onChange={handleSearchInputChange}
+                    onFocus={() => setShowSuggestions(searchTerm.trim().length > 0)}
+                    onBlur={handleBlur}
+                  />
+                  <FaSearch className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
+                  <button
+                    type="submit"
+                    className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-green-600 hover:bg-green-700 text-white p-2 rounded-full transition-colors duration-300"
+                    aria-label="Search"
+                  >
+                    <FaSearch className="text-sm" />
+                  </button>
+                </div>
+
+                {/* Suggestions Dropdown */}
+                {showSuggestions && suggestions.length > 0 && (
+                  <div className="absolute top-full left-0 right-0 mt-1 bg-white rounded-xl shadow-lg border border-gray-200 z-10 max-h-60 overflow-y-auto">
+                    {suggestions.map((product) => (
+                      <button
+                        key={product.id}
+                        onClick={() => handleSuggestionClick(product)}
+                        className="w-full text-left p-3 hover:bg-green-50 transition-colors border-b border-gray-100 last:border-b-0 flex items-center gap-3"
+                      >
+                        <img 
+                          src={product.image_url} 
+                          alt={product.name} 
+                          className="w-8 h-8 object-contain rounded"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="font-medium text-gray-900 truncate">{product.name}</p>
+                          <p className="text-xs text-gray-500 truncate">{product.description}</p>
+                          <p className="text-xs font-semibold text-blue-600">₹{product.price}</p>
+                        </div>
+                      </button>
+                    ))}
+                    {suggestions.length === 5 && (
+                      <button
+                        onClick={handleSearch}
+                        className="w-full text-left p-3 text-sm text-gray-500 hover:bg-green-50 transition-colors"
+                      >
+                        See all results for "{searchTerm}"
+                      </button>
+                    )}
+                  </div>
+                )}
+              </form>
               
               {/* CTA Buttons */}
               <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-12">

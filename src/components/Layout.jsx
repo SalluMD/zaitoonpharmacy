@@ -4,6 +4,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar/Navbar";
 import Footer from "../components/Footer/Footer";
 import Tooltip from "./Navbar/Tooltip";
+import TopHeader from "./Navbar/TopHeader";
 
 const Layout = () => {
   const location = useLocation();
@@ -15,6 +16,7 @@ const Layout = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
+      {!shouldHideNavbar && <TopHeader />}
       {!shouldHideNavbar && <Tooltip />}
       {!shouldHideNavbar && <Navbar />}
       

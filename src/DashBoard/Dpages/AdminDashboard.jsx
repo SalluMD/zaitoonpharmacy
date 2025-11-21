@@ -35,7 +35,7 @@ export default function AdminDashboard() {
     // --- Fetch users from backend ---
     const fetchUsers = async () => {
       try {
-        // Replace {email} placeholder with actual email
+        // Fetch user data by email
         const res = await fetch(`/api/customer/customer-email/${encodeURIComponent(userEmail)}`, {
           headers: { Authorization: `Bearer ${token}` },
         });

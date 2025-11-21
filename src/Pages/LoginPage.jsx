@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { FaUser, FaLock, FaEye, FaEyeSlash, FaGoogle, FaFacebook } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { useAuth } from '../components/AuthContext';
 import zaitoonLogo from './../assets/images/logo/ZP-Logo.png';
 
 const LoginPage = () => {
@@ -12,6 +13,7 @@ const LoginPage = () => {
   const [isLoading, setIsLoading] = useState(false);
 
   const navigate = useNavigate();
+  const { login } = useAuth();
   const emailInputRef = useRef(null);
 
   // Auto-fill remembered email on mount
@@ -48,26 +50,15 @@ const LoginPage = () => {
 
     setIsLoading(true);
     try {
-      const response = await fetch('api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(credentials),
-      });
-      const data = await response.json();
-
-      if (response.ok && data.token) {
-        localStorage.setItem('authToken', data.token);
-
-        const user = { email: credentials.email };
-        localStorage.setItem('user', JSON.stringify(user));
-
+      const result = await login(credentials.email, credentials.password);
+      if (result.success) {
         if (rememberMe) localStorage.setItem('rememberedEmail', credentials.email);
         else localStorage.removeItem('rememberedEmail');
 
-        toast.success(data.message || 'Login successful!');
-        navigate('/AdminDashboard');
+        toast.success('Login successful!');
+        navigate('/');
       } else {
-        setErrors({ form: data.message || 'Invalid credentials. Please try again.' });
+        setErrors({ form: result.error || 'Invalid credentials. Please try again.' });
       }
     } catch (err) {
       console.error('Login error:', err);

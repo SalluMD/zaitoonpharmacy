@@ -10,6 +10,7 @@ import { CONTACT_INFO } from '../Contacts/ContactInfo';
 import Footer from '../components/Footer/Footer';
 import { FaBook } from 'react-icons/fa';
 import MedicalPattern from './../assets/images/logo/medical-pattern.png';
+import { handleFormSubmission } from '../components/utils/errorHandler';
 
 const ContactUs = () => {
     const [formData, setFormData] = useState({
@@ -32,10 +33,9 @@ const ContactUs = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setStatus({ message: 'Sending your message...', type: 'pending' });
-
-        try {
-            const response = await fetch('http://localhost:8080/api/contact', {
+        
+        const submitFunction = async () => {
+            const response = await fetch('/api/contact', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
@@ -43,31 +43,38 @@ const ContactUs = () => {
                 body: JSON.stringify(formData)
             });
 
-            if (response.ok) {
-                setStatus({
-                    message: 'Message sent successfully! We will contact you soon.',
-                    type: 'success'
-                });
-                setFormData({
-                    name: '',
-                    email: '',
-                    phone: '',
-                    subject: '',
-                    message: ''
-                });
-            } else {
-                setStatus({
-                    message: 'Failed to send message. Please try again later.',
-                    type: 'error'
-                });
+            if (!response.ok) {
+                throw new Error('Failed to send message. Please try again later.');
             }
-        } catch (error) {
-            console.error(error);
-            setStatus({
-                message: 'Network error. Please check your connection.',
-                type: 'error'
-            });
-        }
+
+            return { message: 'Message sent successfully! We will contact you soon.' };
+        };
+
+        const result = await handleFormSubmission(
+            submitFunction,
+            (isSubmitting) => {
+                if (isSubmitting) {
+                    setStatus({ message: 'Sending your message...', type: 'pending' });
+                }
+            },
+            (errors) => {
+                if (errors.form) {
+                    setStatus({ message: errors.form, type: 'error' });
+                }
+            },
+            (successMessage) => {
+                if (successMessage) {
+                    setStatus({ message: successMessage, type: 'success' });
+                    setFormData({
+                        name: '',
+                        email: '',
+                        phone: '',
+                        subject: '',
+                        message: ''
+                    });
+                }
+            }
+        );
     };
 
     const faqs = [
@@ -410,7 +417,7 @@ const ContactUs = () => {
                     <h2 className="text-3xl font-semibold text-center text-gray-800 mb-12">Our Location</h2>
                     <div className="bg-white rounded-xl shadow-lg overflow-hidden">
                         <div className="h-96 w-full">
-                            {/* Replace with your actual map embed code */}
+                            {/* Embedded Google Map */}
                             <iframe
                                 title="Zaitoon Medicals Location"
                                 src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d962.7363042881626!2d77.379264!3d15.161353000000002!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bb14bce576a5265%3A0xd2514fd38a94a25a!2sZaitoon%20medical%20shop!5e0!3m2!1sen!2sus!4v1745086970322!5m2!1sen!2sus"

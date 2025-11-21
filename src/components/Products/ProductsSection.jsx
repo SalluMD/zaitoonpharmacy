@@ -85,7 +85,7 @@ export default function PharmacyProductsSection() {
                 {/* Product Image */}
                 <div className="relative pt-[100%] bg-gray-50">
                   <img 
-                    src={product.image} 
+                    src={product.image_url} 
                     alt={product.name}
                     className="absolute top-0 left-0 w-full h-full object-contain p-6"
                     loading="lazy"
