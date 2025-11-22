@@ -4,7 +4,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar/Navbar";
 import Footer from "../components/Footer/Footer";
 import Tooltip from "./Navbar/Tooltip";
-import TopHeader from "./Navbar/TopHeader";
+import TopHeader from "./HeaderBars/TopHeader";
 
 const Layout = () => {
   const location = useLocation();

@@ -28,9 +28,10 @@ export default function TopHeader() {
               `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&addressdetails=1`
             );
             const data = await response.json();
-            const city = data.address?.city || data.address?.town || 'Unknown City';
-            const state = data.address?.state || 'Unknown State';
-            setCurrentLocation(`${city}, ${state}`);
+            console.log(data);
+            const fullAddress = Object.values(data.address).join(", ");
+            console.log(fullAddress);
+            setCurrentLocation(`${fullAddress}`);
           } catch (error) {
             console.error('Location error:', error);
             setCurrentLocation('Location unavailable');
